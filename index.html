@@ -163,7 +163,7 @@
     }
 
     /* Grids */
-    .slide-body { flex: 1; display: grid; gap: 22px; min-height: 0; }
+    .slide-body { flex: 1; display: grid; gap: 20px; min-height: 0; align-content: center; }
     .grid-2 { grid-template-columns: 1fr 1fr; align-items: stretch; }
     .grid-2-wide-left { grid-template-columns: 1.3fr 0.7fr; align-items: stretch; }
     .grid-2-wide-right { grid-template-columns: 0.88fr 1.12fr; align-items: stretch; }
@@ -180,7 +180,8 @@
       backdrop-filter: blur(8px);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
+      gap: 16px;
     }
     .bp-card::before, .bp-card::after {
       content: "";
@@ -418,7 +419,7 @@
           </div>
 
           <div class="slide-body grid-2-wide-right">
-            <div style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div style="display:flex; flex-direction:column; justify-content:center; gap:14px;">
               <div class="bp-card cyan-corner" style="padding:10px;">
                 <div style="position:relative; height:225px; border-radius:3px; overflow:hidden; border:1px solid rgba(42,209,255,0.35);">
                   <img src="assets/foto_mvcs_sutton.jpg" alt="Vista aérea real de Charles Sutton" style="width:100%; height:100%; object-fit:cover; filter:contrast(1.06) brightness(0.92);" />
@@ -442,7 +443,7 @@
               </div>
             </div>
 
-            <div style="display:flex; flex-direction:column; justify-content:space-between; gap:16px;">
+            <div style="display:flex; flex-direction:column; justify-content:center; gap:16px;">
               <div class="question-box">
                 <div class="kpi-label">Pregunta guía</div>
                 <div class="question-text">
@@ -479,7 +480,7 @@
             <span class="slide-index-tag">01 / 09</span>
           </div>
 
-          <div class="slide-body" style="display:flex; flex-direction:column; justify-content:space-between; gap:20px;">
+          <div class="slide-body" style="display:flex; flex-direction:column; justify-content:center; gap:20px;">
             <div class="question-box red">
               <div class="kpi-label red">El cliché del piloto automático (CAF–MVCS, 2012)</div>
               <div class="question-text">
@@ -687,28 +688,40 @@
                 <span style="font-family:var(--font-mono); font-size:11px; color:var(--cyan-bright);">WGS84 · ZONA 17S</span>
               </div>
               <svg viewBox="0 0 740 400" style="width:100%; height:365px;">
-                <image href="assets/sat_charles_sutton.jpg" x="0" y="0" width="740" height="400" preserveAspectRatio="xMidYMid slice" opacity="0.48" />
-                <rect width="740" height="400" fill="rgba(6, 16, 27, 0.42)" />
-                <polygon points="85,48 570,34 655,145 615,325 140,345 65,205" fill="rgba(12, 28, 46, 0.4)" stroke="rgba(230,57,40,0.65)" stroke-width="1.5" />
-                <rect x="285" y="176" width="70" height="52" rx="2" fill="#e63928" style="animation: polygonBreath 7s ease-in-out infinite;" />
-                <rect x="375" y="298" width="34" height="22" rx="2" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="1.5" />
-                <rect x="416" y="298" width="28" height="22" rx="2" fill="rgba(42,209,255,0.28)" stroke="#2ad1ff" stroke-width="1.5" />
-                <path d="M 65 205 L 185 176 L 540 166 L 635 166" fill="none" stroke="#ff3b2f" stroke-width="2.4" class="flow-red-fast" />
-                <path d="M 320 202 L 320 18 L 210 18" fill="none" stroke="#ff4433" stroke-width="1.8" class="flow-red-fast" />
-                <path d="M 412 309 L 470 368 L 650 368" fill="none" stroke="#ff4433" stroke-width="1.8" class="flow-red-fast" />
+                <image href="assets/sat_charles_sutton.jpg" x="0" y="0" width="740" height="400" preserveAspectRatio="xMidYMid slice" opacity="0.62" />
+                <rect width="740" height="400" fill="rgba(6, 16, 27, 0.28)" />
+
+                <!-- Exact-fit perimeter matching the real paved Charles Sutton grid on the satellite -->
+                <path d="M 235 66 L 458 14 L 492 130 L 525 130 L 525 384 L 240 384 L 240 194 L 268 176 Z" fill="rgba(6, 16, 27, 0.22)" stroke="#ff4433" stroke-width="2" />
+
+                <!-- Main diagonal arterial + orthogonal southern avenues aligned to real streets -->
+                <path d="M 268 176 L 492 130 L 590 104" fill="none" stroke="#ff3b2f" stroke-width="2.4" class="flow-red-fast" />
+                <path d="M 244 245 H 520 M 244 314 H 520 M 330 163 V 380 M 388 151 V 380 M 446 139 V 380" fill="none" stroke="rgba(255,68,51,0.52)" stroke-width="1.2" />
+
+                <!-- Macrolote 11 fitted exactly inside a real paved southern block -->
+                <rect x="332" y="247" width="54" height="65" rx="2" fill="#e63928" style="animation: polygonBreath 7s ease-in-out infinite;" />
+
+                <!-- Tiny Education & Health empty lots fitted inside real southern block -->
+                <rect x="390" y="316" width="26" height="24" rx="2" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="1.6" />
+                <rect x="420" y="316" width="24" height="24" rx="2" fill="rgba(42,209,255,0.34)" stroke="#2ad1ff" stroke-width="1.6" />
+
+                <!-- Moving Red Pointer Vectors -->
+                <path d="M 359 247 L 359 20 L 242 20" fill="none" stroke="#ff4433" stroke-width="1.8" class="flow-red-fast" />
+                <path d="M 418 340 L 450 368 L 528 368" fill="none" stroke="#ff4433" stroke-width="1.8" class="flow-red-fast" />
                 <circle r="4" fill="#ffffff" stroke="#ff3b2f" stroke-width="2">
-                  <animateMotion dur="18s" repeatCount="indefinite" path="M 65 205 L 185 176 L 540 166 L 540 295 L 275 295 L 275 110" />
+                  <animateMotion dur="18s" repeatCount="indefinite" path="M 268 176 L 492 130 L 492 314 L 330 314 L 330 163" />
                 </circle>
+
                 <g font-family="JetBrains Mono" font-size="11.5">
-                  <rect x="14" y="6" width="228" height="26" rx="2" fill="rgba(6,16,27,0.92)" stroke="#ff4433" />
-                  <text x="22" y="23" fill="#ffffff" font-weight="600">14 RESIDENCIALES · 285 HA</text>
-                  <rect x="408" y="354" width="318" height="26" rx="2" fill="rgba(6,16,27,0.94)" stroke="#ff4433" />
-                  <text x="418" y="371" fill="#ff8478" font-weight="600">2 EDUC. + 2 SALUD · LOTES VACÍOS</text>
+                  <rect x="14" y="8" width="228" height="26" rx="2" fill="rgba(6,16,27,0.92)" stroke="#ff4433" />
+                  <text x="22" y="25" fill="#ffffff" font-weight="600">14 RESIDENCIALES · 285 HA</text>
+                  <rect x="424" y="354" width="302" height="26" rx="2" fill="rgba(6,16,27,0.94)" stroke="#ff4433" />
+                  <text x="434" y="371" fill="#ff8478" font-weight="600">2 EDUC. + 2 SALUD · LOTES VACÍOS</text>
                 </g>
               </svg>
             </div>
 
-            <div style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div style="display:flex; flex-direction:column; justify-content:center; gap:14px;">
               <div class="bp-card cyan-corner" style="padding:18px 20px;">
                 <div class="kpi-label">Aislamiento</div>
                 <ul class="key-list cyan">
@@ -808,7 +821,7 @@
           </div>
 
           <div class="slide-body grid-2">
-            <div style="display:flex; flex-direction:column; justify-content:space-between; gap:16px;">
+            <div style="display:flex; flex-direction:column; justify-content:center; gap:16px;">
               <div class="bp-card cyan-corner">
                 <div class="kpi-label">Discurso vs. Realidad</div>
                 <ul class="key-list cyan">
@@ -826,7 +839,7 @@
               </div>
             </div>
 
-            <div class="bp-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="bp-card" style="display:flex; flex-direction:column; justify-content:center;">
               <span class="tag-chip red">DEPENDENCIA DEL CAMINO · SATÉLITE LAMBAYEQUE</span>
               <svg viewBox="0 0 500 260" style="width:100%; height:265px; border-radius:4px; border:1px solid rgba(138,178,218,0.22);">
                 <image href="assets/sat_lambayeque_reque.jpg" x="0" y="0" width="500" height="260" preserveAspectRatio="none" opacity="0.65" />
@@ -922,7 +935,7 @@
             <span class="slide-index-tag">09 / 09</span>
           </div>
 
-          <div class="slide-body" style="display:flex; flex-direction:column; justify-content:space-between; gap:20px;">
+          <div class="slide-body" style="display:flex; flex-direction:column; justify-content:center; gap:20px;">
             <div class="question-box red">
               <div class="kpi-label red">25 de febrero de 2026 · R.J. 0024-2026-ANA</div>
               <div class="question-text">
