@@ -85,8 +85,79 @@
       width: 1280px;
       height: 720px;
       padding: 0;
-      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    /* Choreographed Keynote Entrance Motion (GPU-composited) */
+    .reveal .slides section .slide-head,
+    .reveal .slides section .slide-body > *,
+    .reveal .slides section .slide-foot,
+    .reveal .slides section .cover-content,
+    .reveal .slides section .map-glass-panel {
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal .slides section .slide-head { transform: translate3d(-26px, 0, 0); }
+    .reveal .slides section .slide-body > * { transform: translate3d(0, 28px, 0); }
+    .reveal .slides section .slide-foot { transform: translate3d(0, 14px, 0); }
+    .reveal .slides section .cover-content { transform: translate3d(-32px, 0, 0); }
+    .reveal .slides section .map-glass-panel { transform: translate3d(38px, 0, 0); }
+
+    .reveal .slides section.present .slide-head {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition-delay: 0.04s;
+    }
+    .reveal .slides section.present .slide-body > *:nth-child(1) {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition-delay: 0.12s;
+    }
+    .reveal .slides section.present .slide-body > *:nth-child(2) {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition-delay: 0.21s;
+    }
+    .reveal .slides section.present .slide-body > *:nth-child(3) {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition-delay: 0.30s;
+    }
+    .reveal .slides section.present .slide-body > *:nth-child(4) {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition-delay: 0.38s;
+    }
+    .reveal .slides section.present .slide-foot {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition-delay: 0.32s;
+    }
+    .reveal .slides section.present .cover-content {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition-delay: 0.08s;
+    }
+    .reveal .slides section.present .map-glass-panel {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition-delay: 0.16s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal .slides section .slide-head,
+      .reveal .slides section .slide-body > *,
+      .reveal .slides section .slide-foot,
+      .reveal .slides section .cover-content,
+      .reveal .slides section .map-glass-panel {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
     }
 
     .slide-shell {
@@ -1072,23 +1143,26 @@
       center: true,
       hash: true,
       slideNumber: false,
-      transition: 'fade',
-      transitionSpeed: 'fast',
-      backgroundTransition: 'fade'
+      transition: 'slide',
+      transitionSpeed: 'default',
+      backgroundTransition: 'slide'
     });
 
     const hudBadge = document.getElementById('hud-slide-badge');
     const hudFooter = document.getElementById('hud-footer');
+    let parallaxTargetX = 0;
 
-    function syncSlideTheme(slide) {
+    function syncSlideTheme(event) {
+      const slide = event && event.currentSlide;
       if (!slide) return;
       const isLight = slide.getAttribute('data-theme') === 'light';
       document.body.classList.toggle('is-light', isLight);
       hudBadge.textContent = slide.getAttribute('data-hud') || '';
       hudFooter.style.opacity = slide.classList.contains('full-bleed') ? '0.68' : '0.95';
+      parallaxTargetX = (event.indexh || 0) * -64;
     }
-    Reveal.on('ready', (e) => syncSlideTheme(e.currentSlide));
-    Reveal.on('slidechanged', (e) => syncSlideTheme(e.currentSlide));
+    Reveal.on('ready', (e) => syncSlideTheme(e));
+    Reveal.on('slidechanged', (e) => syncSlideTheme(e));
 
     // Calm Hz-independent Ambient Blueprint Canvas (Dark + Light adaptive)
     (function initAmbientBlueprint() {
@@ -1112,8 +1186,10 @@
       ];
 
       let t0 = performance.now();
+      let parallaxX = 0;
       function frame(now) {
         const elapsed = now - t0;
+        parallaxX += (parallaxTargetX - parallaxX) * 0.06;
         const isLight = document.body.classList.contains('is-light');
         ctx.clearRect(0, 0, w, h);
 
@@ -1136,7 +1212,8 @@
         const pulse = 0.08 + 0.05 * Math.sin(elapsed * 0.00055);
         ctx.strokeStyle = isLight ? `rgba(15, 31, 48, ${pulse})` : `rgba(148, 197, 255, ${pulse})`;
         ctx.lineWidth = 1;
-        for (let gx = 120; gx < w; gx += 240) {
+        const shift = ((parallaxX % 240) + 240) % 240;
+        for (let gx = shift - 120; gx < w + 240; gx += 240) {
           for (let gy = 90; gy < h; gy += 180) {
             ctx.beginPath();
             ctx.moveTo(gx - 6, gy); ctx.lineTo(gx + 6, gy);
