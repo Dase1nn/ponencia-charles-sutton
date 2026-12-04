@@ -14,18 +14,34 @@
 
   <style>
     :root {
-      --bg-deep: #06101b;
-      --bg-card: rgba(9, 23, 38, 0.82);
-      --red: #e63928;
-      --red-bright: #ff4433;
-      --cyan: #00a8e8;
-      --cyan-bright: #2ad1ff;
-      --ink: #eef4fa;
-      --muted: #93a9c0;
-      --border-subtle: rgba(138, 178, 218, 0.2);
+      --bg-page: #06101b;
+      --bg-grad: radial-gradient(circle at 50% 45%, #0d2136 0%, #06101b 75%, #040a12 100%);
+      --card-bg: rgba(9, 23, 38, 0.84);
+      --card-border: rgba(138, 178, 218, 0.22);
+      --ink: #f1f6fb;
+      --ink-soft: #cad8e6;
+      --muted: #8ea5bc;
+      --red: #ff4433;
+      --cyan: #2ad1ff;
+      --grid-line: rgba(138, 178, 218, 0.05);
+      --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.35);
       --font-display: 'Barlow Condensed', sans-serif;
       --font-sans: 'Space Grotesk', sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    body.is-light {
+      --bg-page: #f3efe6;
+      --bg-grad: radial-gradient(circle at 50% 40%, #faf8f3 0%, #f1ece2 75%, #e7e1d5 100%);
+      --card-bg: rgba(255, 254, 250, 0.90);
+      --card-border: rgba(15, 31, 48, 0.14);
+      --ink: #0f1f30;
+      --ink-soft: #2e4257;
+      --muted: #60758a;
+      --red: #d93829;
+      --cyan: #0284c7;
+      --grid-line: rgba(15, 31, 48, 0.055);
+      --shadow-card: 0 14px 32px rgba(15, 31, 48, 0.08);
     }
 
     * { box-sizing: border-box; }
@@ -35,10 +51,11 @@
       height: 100%;
       margin: 0;
       padding: 0;
-      background: radial-gradient(circle at 50% 45%, #0c1f33 0%, #06101b 75%, #040b13 100%);
+      background: var(--bg-grad);
       color: var(--ink);
       font-family: var(--font-sans);
       overflow: hidden;
+      transition: background 0.38s ease, color 0.38s ease;
     }
 
     #blueprint-ambient {
@@ -55,10 +72,9 @@
       inset: 0;
       pointer-events: none;
       z-index: 1;
-      opacity: 0.4;
       background-image:
-        linear-gradient(to right, rgba(138, 178, 218, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(138, 178, 218, 0.045) 1px, transparent 1px);
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
       background-size: 80px 80px;
     }
 
@@ -76,18 +92,18 @@
     .slide-shell {
       width: 1280px;
       height: 720px;
-      padding: 40px 56px 48px 56px;
+      padding: 38px 54px 46px 54px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
     .reveal .slides section.full-bleed { padding: 0 !important; }
+    .reveal .progress { height: 3px; background: rgba(128,128,128,0.14); z-index: 30; }
+    .reveal .progress span { background: linear-gradient(90deg, var(--cyan), var(--red)); }
+    .reveal .controls { color: var(--cyan); bottom: 14px; right: 18px; transform: scale(0.8); opacity: 0.78; }
 
-    .reveal .progress { height: 3px; background: rgba(255,255,255,0.06); z-index: 30; }
-    .reveal .progress span { background: linear-gradient(90deg, var(--cyan), var(--red-bright)); }
-    .reveal .controls { color: var(--cyan-bright); bottom: 14px; right: 18px; transform: scale(0.8); opacity: 0.72; }
-
+    /* Bottom-Left HUD */
     .hud-footer {
       position: fixed;
       left: 28px;
@@ -95,217 +111,244 @@
       z-index: 25;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       font-family: var(--font-mono);
       font-size: 11px;
       letter-spacing: 0.08em;
       color: var(--muted);
       pointer-events: none;
+      transition: opacity 0.25s ease;
     }
     .hud-pill {
       padding: 4px 10px;
-      border: 1px solid rgba(230, 57, 40, 0.45);
-      background: rgba(6, 16, 27, 0.85);
-      color: #ff695b;
+      border: 1px solid var(--red);
+      background: var(--card-bg);
+      color: var(--red);
       border-radius: 3px;
       font-weight: 600;
     }
-    .hud-coords { color: rgba(42, 209, 255, 0.75); }
 
-    /* Keynote-scale Headers */
+    /* Slide Header */
     .slide-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1.5px solid var(--card-border);
       padding-bottom: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .slide-kicker {
       font-family: var(--font-mono);
       font-size: 13px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--cyan-bright);
+      color: var(--cyan);
       display: flex;
       align-items: center;
       gap: 8px;
       margin-bottom: 4px;
+      font-weight: 600;
     }
     .slide-kicker::before {
       content: "";
       display: inline-block;
       width: 16px;
-      height: 2px;
-      background: var(--red-bright);
+      height: 2.5px;
+      background: var(--red);
     }
     .slide-title {
       font-family: var(--font-display);
-      font-size: 50px;
+      font-size: 52px;
       font-weight: 800;
-      line-height: 0.96;
+      line-height: 0.95;
       letter-spacing: 0.015em;
       text-transform: uppercase;
       margin: 0;
-      color: #ffffff;
+      color: var(--ink);
     }
-    .slide-title .accent-red { color: var(--red-bright); }
-    .slide-title .accent-cyan { color: var(--cyan-bright); }
+    .accent-red { color: var(--red); }
+    .accent-cyan { color: var(--cyan); }
+
     .slide-index-tag {
       font-family: var(--font-mono);
       font-size: 13px;
+      font-weight: 600;
       color: var(--muted);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--card-border);
       padding: 6px 12px;
       border-radius: 3px;
-      background: rgba(6, 16, 27, 0.72);
+      background: var(--card-bg);
       white-space: nowrap;
     }
 
-    /* Grids */
-    .slide-body { flex: 1; display: grid; gap: 20px; min-height: 0; align-content: center; }
-    .grid-2 { grid-template-columns: 1fr 1fr; align-items: stretch; }
-    .grid-2-wide-left { grid-template-columns: 1.3fr 0.7fr; align-items: stretch; }
-    .grid-2-wide-right { grid-template-columns: 0.88fr 1.12fr; align-items: stretch; }
+    /* Grids & Cards (Zero Empty Gaps) */
+    .slide-body { flex: 1; display: grid; gap: 22px; min-height: 0; align-content: center; }
+    .grid-2 { grid-template-columns: 1fr 1fr; align-items: center; }
+    .grid-2-wide-left { grid-template-columns: 1.32fr 0.68fr; align-items: center; }
+    .grid-2-wide-right { grid-template-columns: 0.9fr 1.1fr; align-items: center; }
     .grid-3 { grid-template-columns: repeat(3, 1fr); align-items: stretch; }
     .grid-4 { grid-template-columns: repeat(4, 1fr); align-items: stretch; }
 
-    /* Cards */
     .bp-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 5px;
-      padding: 22px 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 20px 22px;
       position: relative;
       backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: 16px;
+      gap: 12px;
     }
     .bp-card::before, .bp-card::after {
       content: "";
       position: absolute;
       width: 9px;
       height: 9px;
-      border-color: var(--red-bright);
+      border-color: var(--red);
       border-style: solid;
       pointer-events: none;
     }
     .bp-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
     .bp-card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-    .bp-card.cyan-corner::before, .bp-card.cyan-corner::after { border-color: var(--cyan-bright); }
+    .bp-card.cyan-corner::before, .bp-card.cyan-corner::after { border-color: var(--cyan); }
+
+    .photo-frame {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1.5px solid var(--card-border);
+      box-shadow: var(--shadow-card);
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 16px;
+      background: linear-gradient(180deg, transparent 0%, rgba(6, 16, 27, 0.92) 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .photo-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      background: rgba(6, 16, 27, 0.86);
+      border: 1px solid rgba(255, 68, 51, 0.65);
+      color: #ff8478;
+      border-radius: 3px;
+      letter-spacing: 0.06em;
+    }
+    .photo-badge.cyan {
+      border-color: rgba(42, 209, 255, 0.65);
+      color: #63dcff;
+    }
 
     .kpi-label {
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: var(--cyan-bright);
-      margin-bottom: 6px;
+      color: var(--cyan);
     }
-    .kpi-label.red { color: #ff796d; }
+    .kpi-label.red { color: var(--red); }
 
     .kpi-num {
       font-family: var(--font-display);
       font-size: 56px;
       font-weight: 800;
-      line-height: 0.94;
-      color: #ffffff;
+      line-height: 0.92;
+      color: var(--ink);
     }
-    .kpi-num.red { color: var(--red-bright); }
-    .kpi-num.cyan { color: var(--cyan-bright); }
+    .kpi-num.red { color: var(--red); }
+    .kpi-num.cyan { color: var(--cyan); }
 
     .card-heading {
       font-family: var(--font-display);
-      font-size: 33px;
+      font-size: 32px;
       font-weight: 700;
       line-height: 1.02;
-      color: #ffffff;
-      margin: 0 0 12px 0;
+      color: var(--ink);
+      margin: 0;
       text-transform: uppercase;
     }
 
-    /* Auditorium-scale Bullet Lists */
     .key-list {
       margin: 0;
       padding: 0;
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
     .key-list li {
       position: relative;
       padding-left: 18px;
       font-size: 21px;
-      line-height: 1.32;
-      color: #dce7f3;
+      line-height: 1.3;
+      color: var(--ink-soft);
     }
-    .key-list li strong { color: #ffffff; }
+    .key-list li strong { color: var(--ink); }
     .key-list li::before {
       content: "›";
       position: absolute;
       left: 0;
       top: -2px;
-      color: var(--red-bright);
+      color: var(--red);
       font-weight: 700;
       font-size: 24px;
     }
-    .key-list.cyan li::before { color: var(--cyan-bright); }
+    .key-list.cyan li::before { color: var(--cyan); }
 
     .question-box {
-      background: linear-gradient(90deg, rgba(0, 168, 232, 0.14), rgba(6, 16, 27, 0.86));
-      border: 1px solid rgba(42, 209, 255, 0.4);
-      border-left: 4px solid var(--cyan-bright);
-      border-radius: 5px;
-      padding: 18px 22px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left: 5px solid var(--cyan);
+      border-radius: 6px;
+      padding: 16px 22px;
+      box-shadow: var(--shadow-card);
     }
-    .question-box.red {
-      background: linear-gradient(90deg, rgba(230, 57, 40, 0.14), rgba(6, 16, 27, 0.86));
-      border-color: rgba(255, 68, 51, 0.45);
-      border-left-color: var(--red-bright);
-    }
+    .question-box.red { border-left-color: var(--red); }
     .question-text {
-      font-size: 23px;
-      font-weight: 600;
-      line-height: 1.3;
-      color: #ffffff;
-    }
-
-    .tag-chip {
-      display: inline-flex;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 2px;
-      border: 1px solid rgba(0, 168, 232, 0.4);
-      background: rgba(0, 168, 232, 0.1);
-      color: var(--cyan-bright);
-    }
-    .tag-chip.red {
-      border-color: rgba(255, 68, 51, 0.5);
-      background: rgba(255, 68, 51, 0.12);
-      color: #ff796d;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--ink);
+      margin-top: 4px;
     }
 
     .slide-foot {
-      margin-top: 14px;
+      margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px dashed rgba(138, 178, 218, 0.22);
+      border-top: 1px dashed var(--card-border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 15px;
-      color: #c2d3e5;
+      color: var(--ink-soft);
     }
-    .slide-foot strong { color: #ffffff; }
+    .slide-foot strong { color: var(--ink); }
     .source-ref { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
 
-    /* Smooth Slow Animations */
+    /* Calm Continuous Animations */
     @keyframes dashFlow { to { stroke-dashoffset: -1000; } }
     @keyframes pulseRing {
       0% { transform: scale(0.75); opacity: 0.85; }
@@ -313,6 +356,7 @@
       100% { transform: scale(2.1); opacity: 0; }
     }
     @keyframes polygonBreath { 0%, 100% { fill-opacity: 0.72; } 50% { fill-opacity: 0.92; } }
+    @keyframes pendulumSwing { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(22deg); } }
 
     .flow-red-fast { stroke-dasharray: 18 12; animation: dashFlow 32s linear infinite; }
     .flow-red-laser { stroke-dasharray: 90 240; animation: dashFlow 28s linear infinite; }
@@ -321,30 +365,31 @@
     .pulse-ring-delay { transform-box: fill-box; transform-origin: center; animation: pulseRing 5.6s cubic-bezier(0.22, 1, 0.36, 1) 2.8s infinite; }
 
     /* Cover */
-    .cover-wrap { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 58px 72px; overflow: hidden; }
+    .cover-wrap { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 58px 72px; overflow: hidden; background: #06101b; }
+    .cover-bg-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.28; filter: saturate(0.7) contrast(1.15); z-index: 0; }
     .cover-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
     .cover-content { position: relative; z-index: 3; max-width: 820px; }
-    .cover-eyebrow { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan-bright); padding: 6px 14px; border: 1px solid rgba(42, 209, 255, 0.38); background: rgba(6, 16, 27, 0.78); display: inline-block; margin-bottom: 22px; }
-    .cover-title { font-family: var(--font-display); font-size: 108px; font-weight: 800; line-height: 0.88; letter-spacing: 0.02em; text-transform: uppercase; margin: 0 0 18px 0; color: #ffffff; }
-    .cover-title span { color: var(--red-bright); display: block; }
-    .cover-sub { font-size: 24px; font-weight: 500; line-height: 1.32; color: #d6e4f2; max-width: 680px; margin: 0 0 34px 0; border-left: 3px solid var(--red-bright); padding: 6px 0 6px 18px; background: linear-gradient(90deg, rgba(6, 16, 27, 0.72), transparent); }
-    .poster-meta { display: flex; gap: 28px; align-items: center; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.12em; color: #d8e7f6; background: rgba(6, 16, 27, 0.86); border: 1px solid rgba(255, 68, 51, 0.38); padding: 12px 20px; border-radius: 3px; }
-    .poster-meta strong { color: var(--cyan-bright); }
+    .cover-eyebrow { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #2ad1ff; padding: 6px 14px; border: 1px solid rgba(42, 209, 255, 0.45); background: rgba(6, 16, 27, 0.84); display: inline-block; margin-bottom: 20px; }
+    .cover-title { font-family: var(--font-display); font-size: 112px; font-weight: 800; line-height: 0.86; letter-spacing: 0.02em; text-transform: uppercase; margin: 0 0 18px 0; color: #ffffff; text-shadow: 0 12px 38px rgba(0,0,0,0.65); }
+    .cover-title span { color: #ff4433; display: block; }
+    .cover-sub { font-size: 25px; font-weight: 500; line-height: 1.3; color: #e2edf8; max-width: 660px; margin: 0 0 32px 0; border-left: 4px solid #ff4433; padding: 6px 0 6px 18px; background: linear-gradient(90deg, rgba(6, 16, 27, 0.8), transparent); }
+    .poster-meta { display: flex; gap: 26px; align-items: center; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.12em; color: #e2edf8; background: rgba(6, 16, 27, 0.88); border: 1px solid rgba(255, 68, 51, 0.45); padding: 12px 20px; border-radius: 3px; }
+    .poster-meta strong { color: #2ad1ff; }
 
     /* Final Map Slide */
     .final-map-slide { position: relative; width: 1280px; height: 720px; overflow: hidden; background: #050f1b; }
     .map-top-bar { position: absolute; top: 16px; left: 24px; right: 24px; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none; }
     .map-pill { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; padding: 6px 12px; border-radius: 4px; background: rgba(7, 17, 29, 0.84); border: 1px solid rgba(138, 178, 218, 0.25); color: #d8e6f3; backdrop-filter: blur(8px); }
     .map-pill.highlight { border-color: rgba(255, 68, 51, 0.55); color: #ff8073; }
-    .map-pill.cyan { border-color: rgba(42, 209, 255, 0.45); color: var(--cyan-bright); }
+    .map-pill.cyan { border-color: rgba(42, 209, 255, 0.45); color: #2ad1ff; }
     .map-svg-stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
-    .map-glass-panel { position: absolute; top: 76px; right: 34px; width: 410px; z-index: 12; background: rgba(9, 22, 36, 0.86); border: 1px solid rgba(138, 178, 218, 0.26); border-radius: 10px; padding: 24px; backdrop-filter: blur(14px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
-    .map-glass-panel h2 { font-family: var(--font-display); font-size: 36px; font-weight: 800; line-height: 1.02; margin: 0 0 18px 0; color: #ffffff; }
-    .map-glass-card { background: rgba(6, 15, 25, 0.74); border: 1px solid rgba(138, 178, 218, 0.18); border-left: 3px solid var(--red-bright); border-radius: 6px; padding: 14px 16px; margin-bottom: 12px; }
-    .map-glass-card.cyan { border-left-color: var(--cyan-bright); margin-bottom: 0; }
+    .map-glass-panel { position: absolute; top: 76px; right: 34px; width: 405px; z-index: 12; background: rgba(9, 22, 36, 0.86); border: 1px solid rgba(138, 178, 218, 0.26); border-radius: 10px; padding: 24px; backdrop-filter: blur(14px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
+    .map-glass-panel h2 { font-family: var(--font-display); font-size: 36px; font-weight: 800; line-height: 1.02; margin: 0 0 16px 0; color: #ffffff; }
+    .map-glass-card { background: rgba(6, 15, 25, 0.74); border: 1px solid rgba(138, 178, 218, 0.18); border-left: 3px solid #ff4433; border-radius: 6px; padding: 14px 16px; margin-bottom: 12px; }
+    .map-glass-card.cyan { border-left-color: #2ad1ff; margin-bottom: 0; }
     .map-glass-card-head { display: flex; align-items: center; gap: 9px; font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: #ffffff; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
     .map-num-badge { font-size: 11px; padding: 2px 6px; border-radius: 3px; background: rgba(255, 68, 51, 0.18); color: #ff776a; border: 1px solid rgba(255, 68, 51, 0.45); }
-    .map-glass-card.cyan .map-num-badge { background: rgba(42, 209, 255, 0.16); color: var(--cyan-bright); border-color: rgba(42, 209, 255, 0.45); }
+    .map-glass-card.cyan .map-num-badge { background: rgba(42, 209, 255, 0.16); color: #2ad1ff; border-color: rgba(42, 209, 255, 0.45); }
     .map-glass-card p { margin: 0; font-size: 16px; line-height: 1.38; color: #d2e0ee; }
     .node-label-box { font-family: var(--font-sans); }
   </style>
@@ -356,59 +401,47 @@
 
   <div class="hud-footer" id="hud-footer">
     <span class="hud-pill" id="hud-slide-badge">CARÁTULA</span>
-    <span class="hud-coords">WGS84 · 06°02'S 79°56'W · OLMOS</span>
+    <span>OLMOS · LAMBAYEQUE</span>
   </div>
 
   <div class="reveal">
     <div class="slides">
 
-      <!-- SLIDE 0: CARÁTULA -->
-      <section class="full-bleed" data-hud="CARÁTULA · PORTADA">
+      <!-- =====================================================================
+           SLIDE 0: CARÁTULA (DARK)
+           ===================================================================== -->
+      <section class="full-bleed" data-theme="dark" data-hud="CARÁTULA">
         <div class="cover-wrap">
+          <img class="cover-bg-photo" src="assets/foto_panoramica_sutton.png" alt="Panorámica real de Charles Sutton" />
           <svg class="cover-bg-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <radialGradient id="coverGlow" cx="68%" cy="48%" r="55%">
-                <stop offset="0%" stop-color="#e63928" stop-opacity="0.16" />
-                <stop offset="55%" stop-color="#00a8e8" stop-opacity="0.06" />
-                <stop offset="100%" stop-color="#06101b" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <rect width="1280" height="720" fill="url(#coverGlow)" />
-            <g fill="none" stroke="#00a8e8" stroke-linecap="round">
-              <path d="M -40 590 C 210 560, 440 490, 680 390 C 870 310, 1080 280, 1320 180" stroke-width="2.5" opacity="0.32" />
-              <path d="M -40 590 C 210 560, 440 490, 680 390 C 870 310, 1080 280, 1320 180" stroke="#2ad1ff" stroke-width="2.2" class="flow-cyan" opacity="0.72" />
+            <rect width="1280" height="720" fill="rgba(6, 16, 27, 0.52)" />
+            <g fill="none" stroke="#ff4433" opacity="0.35" stroke-width="1.2">
+              <path d="M 590 120 L 1220 120 M 560 190 L 1240 190 M 540 260 L 1240 260 M 550 330 L 1230 330 M 590 400 L 1200 400" />
+              <path d="M 680 70 L 680 560 M 780 65 L 780 580 M 880 70 L 880 580 M 980 75 L 980 570 M 1080 85 L 1080 550" />
             </g>
-            <g fill="none" stroke="#e63928" opacity="0.26" stroke-width="1">
-              <path d="M 590 120 L 1220 120 M 560 175 L 1240 175 M 540 230 L 1240 230 M 530 285 L 1250 285 M 550 340 L 1230 340 M 580 395 L 1210 395 M 620 450 L 1180 450" />
-              <path d="M 650 80 L 650 580 M 715 70 L 715 600 M 780 65 L 780 620 M 845 65 L 845 620 M 910 70 L 910 610 M 975 75 L 975 600 M 1040 85 L 1040 590" />
-              <path d="M 420 740 L 780 340 L 1180 -30" stroke-width="2" opacity="0.45" />
-            </g>
-            <polygon points="845,230 910,230 910,340 845,340" fill="#e63928" style="animation: polygonBreath 8s ease-in-out infinite;" opacity="0.72" />
-            <g fill="none">
-              <path d="M 420 740 L 780 340 L 845 230 L 1105 230 L 1105 450 L 780 450 L 780 175 L 1170 175" stroke="#ff4433" stroke-width="2.2" class="flow-red-laser" opacity="0.9" />
-              <circle r="4.5" fill="#ff5544">
-                <animateMotion dur="26s" repeatCount="indefinite" path="M 420 740 L 780 340 L 845 230 L 1105 230 L 1105 450 L 780 450 L 780 175 L 1170 175" />
-              </circle>
-            </g>
+            <path d="M 420 740 L 780 330 L 880 190 L 1080 190 L 1080 400 L 780 400" fill="none" stroke="#ff4433" stroke-width="2.4" class="flow-red-laser" />
+            <circle r="5" fill="#ffffff" stroke="#ff4433" stroke-width="2">
+              <animateMotion dur="26s" repeatCount="indefinite" path="M 420 740 L 780 330 L 880 190 L 1080 190 L 1080 400 L 780 400" />
+            </circle>
           </svg>
 
           <div class="cover-content">
             <div class="cover-eyebrow">III Encuentro Anual · Estudios Urbanos y del Territorio</div>
             <h1 class="cover-title">PLANIFICAR<span>AL REVÉS</span></h1>
-            <p class="cover-sub">
-              Nueva Ciudad Charles Sutton y gobernanza urbana <em>ex novo</em> en el Perú
-            </p>
+            <p class="cover-sub">Nueva Ciudad Charles Sutton y gobernanza urbana <em>ex novo</em> en el Perú</p>
             <div class="poster-meta">
               <span><strong>OLMOS</strong> · LAMBAYEQUE</span>
-              <span><strong>757.75 HA</strong> · 53 MACROLOTES</span>
+              <span><strong>750 HA</strong> · 0 HABITANTES</span>
               <span><strong>2009 — 2026</strong></span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 1: I. INTRODUCCIÓN -->
-      <section data-hud="INTRODUCCIÓN · SECCIÓN I">
+      <!-- =====================================================================
+           SLIDE 1: I. INTRODUCCIÓN (LIGHT)
+           ===================================================================== -->
+      <section data-theme="light" data-hud="INTRODUCCIÓN">
         <div class="slide-shell">
           <div class="slide-head">
             <div>
@@ -419,58 +452,54 @@
           </div>
 
           <div class="slide-body grid-2-wide-right">
-            <div style="display:flex; flex-direction:column; justify-content:center; gap:14px;">
-              <div class="bp-card cyan-corner" style="padding:10px;">
-                <div style="position:relative; height:225px; border-radius:3px; overflow:hidden; border:1px solid rgba(42,209,255,0.35);">
-                  <img src="assets/foto_mvcs_sutton.jpg" alt="Vista aérea real de Charles Sutton" style="width:100%; height:100%; object-fit:cover; filter:contrast(1.06) brightness(0.92);" />
-                  <div style="position:absolute; inset:0; background:linear-gradient(180deg, transparent 48%, rgba(6,16,27,0.9) 100%);"></div>
-                  <span style="position:absolute; top:8px; left:8px; font-family:var(--font-mono); font-size:11px; padding:3px 8px; background:rgba(6,16,27,0.86); border:1px solid rgba(255,68,51,0.5); color:#ff8073; border-radius:2px;">FOTO REAL · MVCS</span>
-                  <span style="position:absolute; bottom:10px; left:12px; font-size:15px; color:#ffffff; font-weight:600;">757.75 ha pavimentadas · 0 habitantes</span>
-                </div>
-              </div>
-
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
-                <div class="bp-card" style="padding:16px 18px;">
-                  <div class="kpi-label red">02/02/2026</div>
-                  <div class="kpi-num red" style="font-size:42px;">0 OFERTAS</div>
-                  <div style="font-size:15px; color:#c8d8e8; margin-top:4px;">Subasta desierta · Macrolote 11</div>
-                </div>
-                <div class="bp-card cyan-corner" style="padding:16px 18px;">
-                  <div class="kpi-label">Inversión pública</div>
-                  <div class="kpi-num cyan" style="font-size:42px;">&gt; S/ 450 M</div>
-                  <div style="font-size:15px; color:#c8d8e8; margin-top:4px;">Pistas, PTAP, PTAR y agua</div>
-                </div>
+            <!-- Real Street Photo of Empty Traffic Lights -->
+            <div class="photo-frame" style="height:410px;">
+              <img src="assets/foto_semaforos_olmos.jpg" alt="Semáforos reales sin peatones en Av. Insculas, Charles Sutton" />
+              <span class="photo-badge">FOTO REAL · AV. INSCULAS, OLMOS</span>
+              <div class="photo-caption">
+                <span>Pistas, veredas y semáforos listos · 0 habitantes</span>
               </div>
             </div>
 
-            <div style="display:flex; flex-direction:column; justify-content:center; gap:16px;">
-              <div class="question-box">
-                <div class="kpi-label">Pregunta guía</div>
-                <div class="question-text">
-                  ¿Por qué paralizó Charles Sutton pese a tener infraestructura lista y agua hasta 2028?
+            <!-- Question + Thesis + 2 Basic Numbers -->
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                <div class="bp-card" style="padding:16px 20px;">
+                  <div class="kpi-label red">Subasta 2026</div>
+                  <div class="kpi-num red">0 OFERTAS</div>
+                </div>
+                <div class="bp-card cyan-corner" style="padding:16px 20px;">
+                  <div class="kpi-label">Obra pública</div>
+                  <div class="kpi-num cyan">&gt; S/ 450 M</div>
                 </div>
               </div>
 
-              <div class="bp-card" style="flex:1;">
-                <div class="kpi-label red">Tesis central</div>
+              <div class="question-box">
+                <div class="kpi-label">Pregunta guía</div>
+                <div class="question-text">¿Por qué paralizó Charles Sutton pese a tener obras y agua?</div>
+              </div>
+
+              <div class="bp-card">
+                <div class="kpi-label red">Tesis</div>
                 <ul class="key-list">
-                  <li><strong>No es el precio</strong> del suelo (S/ 48/m²).</li>
-                  <li><strong>Fetichismo técnico:</strong> pistas sin equipamiento social.</li>
-                  <li><strong>Riesgo absoluto</strong> trasladado al privado.</li>
+                  <li><strong>Fetichismo técnico:</strong> pistas sin ciudad.</li>
+                  <li><strong>Sin servicios</strong> ni pacto agroexportador.</li>
                 </ul>
               </div>
             </div>
           </div>
 
           <div class="slide-foot">
-            <span><strong>Péndulo estatal:</strong> Del desborde sin plan (Chancay) al plano sin ciudadanos (Olmos).</span>
+            <span><strong>Paradoja:</strong> Del desborde sin plan (Chancay) al plano sin gente (Olmos).</span>
             <span class="source-ref">SBN (2026) · PEOT (2025a)</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 2 (1/9): II · 2.1 -->
-      <section data-hud="01 / 09 · SECCIÓN II · 2.1">
+      <!-- =====================================================================
+           SLIDE 2 (01/09): II · 2.1 BARRIADA VS. EX NOVO (DARK)
+           ===================================================================== -->
+      <section data-theme="dark" data-hud="01 / 09 · SECCIÓN II · 2.1">
         <div class="slide-shell">
           <div class="slide-head">
             <div>
@@ -480,101 +509,108 @@
             <span class="slide-index-tag">01 / 09</span>
           </div>
 
-          <div class="slide-body" style="display:flex; flex-direction:column; justify-content:center; gap:20px;">
-            <div class="question-box red">
-              <div class="kpi-label red">El cliché del piloto automático (CAF–MVCS, 2012)</div>
-              <div class="question-text">
-                «Se espera que la inversión inicial del Estado tome propio vuelo»
+          <div class="slide-body grid-2">
+            <!-- Left: Chancay Real Satellite (Reactive Urbanization) -->
+            <div class="bp-card cyan-corner" style="padding:14px;">
+              <div class="photo-frame" style="height:230px;">
+                <img src="assets/sat_chancay.jpg" alt="Satélite real de Chancay y su ciudad costera" />
+                <span class="photo-badge cyan">SATÉLITE · CHANCAY</span>
+                <div class="photo-caption"><span>Desborde urbano y barriada reactiva</span></div>
               </div>
+              <ul class="key-list cyan" style="margin-top:6px;">
+                <li>El Estado llegó <strong>después</strong> de la ocupación.</li>
+                <li>Política implícita de bajo costo (Calderón).</li>
+              </ul>
             </div>
 
-            <div class="slide-body grid-2" style="flex:1;">
-              <div class="bp-card cyan-corner">
-                <div>
-                  <div class="kpi-label">Barriada reactiva</div>
-                  <h3 class="card-heading">Política implícita de bajo costo</h3>
-                </div>
-                <ul class="key-list cyan">
-                  <li>El Estado toleró arenales sin servicios.</li>
-                  <li>Abarató la fuerza laboral postergando redes.</li>
-                </ul>
+            <!-- Right: Charles Sutton Panoramic Drone Photo (Ex Novo) -->
+            <div class="bp-card" style="padding:14px;">
+              <div class="photo-frame" style="height:230px;">
+                <img src="assets/foto_panoramica_sutton.png" alt="Panorámica real de la retícula vacía de Charles Sutton" />
+                <span class="photo-badge">DRON · CHARLES SUTTON</span>
+                <div class="photo-caption"><span>Diseño ex novo de gabinete (Lefebvre)</span></div>
               </div>
-
-              <div class="bp-card">
-                <div>
-                  <div class="kpi-label red">Diseño ex novo de gabinete</div>
-                  <h3 class="card-heading">«Espacio concebido» (Lefebvre)</h3>
-                </div>
-                <ul class="key-list">
-                  <li>Geometría desconectada de la vida cotidiana.</li>
-                  <li><strong>Síntoma (MVCS, 2014):</strong> copió la <em>Giralda de Sevilla</em> en el desierto, sin telecomunicaciones.</li>
-                </ul>
-              </div>
+              <ul class="key-list" style="margin-top:6px;">
+                <li>Geometría sin <strong>espacio vivido</strong> ni empleo.</li>
+                <li><strong>Síntoma:</strong> la <em>Giralda de Sevilla</em> en folletos MVCS.</li>
+              </ul>
             </div>
           </div>
 
           <div class="slide-foot">
-            <span><strong>Idea clave:</strong> El render y el expediente no sustituyen la producción social de ciudad.</span>
-            <span class="source-ref">Castillo (2018) · Calderón (2013) · Lefebvre (1974)</span>
+            <span><strong>Dogma CAF–MVCS (2012):</strong> Creer que el cemento activaría la ciudad en «piloto automático».</span>
+            <span class="source-ref">Castillo (2018) · Lefebvre (1974)</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 3 (2/9): II · 2.2 -->
-      <section data-hud="02 / 09 · SECCIÓN II · 2.2">
+      <!-- =====================================================================
+           SLIDE 3 (02/09): II · 2.2 CONTENEDOR FÍSICO VS. PRODUCCIÓN SOCIAL (LIGHT)
+           ===================================================================== -->
+      <section data-theme="light" data-hud="02 / 09 · SECCIÓN II · 2.2">
         <div class="slide-shell">
           <div class="slide-head">
             <div>
               <div class="slide-kicker">II. Fetichismo de la infraestructura · 2.2</div>
-              <h2 class="slide-title">Contenedor físico <span class="accent-cyan">vs.</span> producción social</h2>
+              <h2 class="slide-title">Contenedor físico <span class="accent-cyan">vs.</span> ciudad habitable</h2>
             </div>
             <span class="slide-index-tag">02 / 09</span>
           </div>
 
-          <div class="slide-body grid-3">
-            <div class="bp-card cyan-corner">
-              <div>
+          <div class="slide-body" style="display:flex; flex-direction:column; gap:18px; justify-content:center;">
+            <!-- Visual Explanatory Diagram: Pipes Active vs Missing Social City -->
+            <div class="bp-card" style="padding:16px 22px;">
+              <svg viewBox="0 0 1120 170" style="width:100%; height:155px;">
+                <!-- Left Box: Contenedor Físico -->
+                <rect x="20" y="20" width="330" height="130" rx="6" fill="rgba(2,132,199,0.09)" stroke="#0284c7" stroke-width="2" />
+                <text x="185" y="56" text-anchor="middle" fill="#0284c7" font-family="JetBrains Mono" font-size="13" font-weight="600">LO QUE CONSTRUYÓ EL ESTADO</text>
+                <text x="185" y="96" text-anchor="middle" fill="#0f1f30" font-family="Barlow Condensed" font-size="34" font-weight="800">CONTENEDOR FÍSICO</text>
+                <text x="185" y="126" text-anchor="middle" fill="#475569" font-family="Space Grotesk" font-size="16">Pistas · Tuberías · Reservorios</text>
+
+                <!-- Broken animated link in the middle -->
+                <line x1="350" y1="85" x2="495" y2="85" stroke="#d93829" stroke-width="3" class="flow-red-fast" />
+                <circle cx="560" cy="85" r="34" fill="#d93829" />
+                <text x="560" y="94" text-anchor="middle" fill="#ffffff" font-family="Barlow Condensed" font-size="30" font-weight="800">≠</text>
+                <line x1="625" y1="85" x2="770" y2="85" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 6" />
+
+                <!-- Right Box: Consumo Colectivo Ausente -->
+                <rect x="770" y="20" width="330" height="130" rx="6" fill="rgba(217,56,41,0.08)" stroke="#d93829" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="935" y="56" text-anchor="middle" fill="#d93829" font-family="JetBrains Mono" font-size="13" font-weight="600">LO QUE FALTA PARA HABITAR</text>
+                <text x="935" y="96" text-anchor="middle" fill="#0f1f30" font-family="Barlow Condensed" font-size="34" font-weight="800">CONSUMO COLECTIVO</text>
+                <text x="935" y="126" text-anchor="middle" fill="#475569" font-family="Space Grotesk" font-size="16">Escuelas · Salud · Transporte</text>
+              </svg>
+            </div>
+
+            <div class="slide-body grid-3" style="flex:0 0 auto;">
+              <div class="bp-card cyan-corner">
                 <div class="kpi-label">David Harvey</div>
-                <h3 class="card-heading">Circuito secundario</h3>
+                <h3 class="card-heading">Capital estéril</h3>
+                <ul class="key-list cyan"><li>Sin uso social, la obra no realiza valor.</li></ul>
               </div>
-              <ul class="key-list cyan">
-                <li>Capital fijo inmóvil en el desierto.</li>
-                <li>Sin uso social, el contenedor es estéril.</li>
-              </ul>
-            </div>
-
-            <div class="bp-card">
-              <div>
+              <div class="bp-card">
                 <div class="kpi-label red">Neil Brenner</div>
-                <h3 class="card-heading">Proyectos estatales</h3>
+                <h3 class="card-heading">Urbanismo astillado</h3>
+                <ul class="key-list"><li>Redes productivas sin tejido cívico.</li></ul>
               </div>
-              <ul class="key-list">
-                <li>Las tuberías no crean desarrollo solas.</li>
-                <li>Escisión entre redes y servicios sociales.</li>
-              </ul>
-            </div>
-
-            <div class="bp-card cyan-corner">
-              <div>
-                <div class="kpi-label">PEOT (2025a)</div>
-                <h3 class="card-heading">Bloqueo mutuo</h3>
+              <div class="bp-card cyan-corner">
+                <div class="kpi-label">Bloqueo mutuo</div>
+                <h3 class="card-heading">Nadie da el paso</h3>
+                <ul class="key-list cyan"><li>Sin escuelas no hay familias ni privados.</li></ul>
               </div>
-              <ul class="key-list cyan">
-                <li>Se esperó salud y educación <strong>privadas</strong>.</li>
-                <li>Sin escuelas ni residentes, nadie invierte.</li>
-              </ul>
             </div>
           </div>
 
           <div class="slide-foot">
-            <span><strong>Idea clave:</strong> Sin medios de consumo colectivo no hay mercado inmobiliario viable.</span>
-            <span class="source-ref">Harvey (1978, 1985) · Brenner (2004, 2013)</span>
+            <span><strong>Idea clave:</strong> El Estado asumió que el mercado abriría colegios y clínicas por sí solo.</span>
+            <span class="source-ref">Harvey (1985) · Brenner (2013) · PEOT (2025a)</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 4 (3/9): II · 2.3 -->
-      <section data-hud="03 / 09 · SECCIÓN II · 2.3">
+      <!-- =====================================================================
+           SLIDE 4 (03/09): II · 2.3 EMPRESARIALISMO Y SUBSIDIO AL AGRO (DARK)
+           ===================================================================== -->
+      <section data-theme="dark" data-hud="03 / 09 · SECCIÓN II · 2.3">
         <div class="slide-shell">
           <div class="slide-head">
             <div>
@@ -584,94 +620,128 @@
             <span class="slide-index-tag">03 / 09</span>
           </div>
 
-          <div class="slide-body grid-2">
-            <div class="bp-card cyan-corner">
-              <div>
-                <div class="kpi-label">Gobernanza empresarialista</div>
-                <h3 class="card-heading">Estado corredor de tierras</h3>
+          <div class="slide-body grid-2-wide-left">
+            <!-- Real Satellite of Olmos Circular Agro Fields + Moving Commuter Line -->
+            <div class="bp-card" style="padding:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="kpi-label">SATÉLITE REAL · ENCLAVE AGROEXPORTADOR OLMOS</span>
+                <span class="kpi-label red">DOBLE EXTERNALIZACIÓN</span>
               </div>
-              <ul class="key-list cyan">
-                <li>Vivienda sujeta a rentabilidad privada.</li>
-                <li>Fideicomiso reducido a subasta de suelo.</li>
-                <li>Fracasa fuera de tejidos metropolitanos.</li>
-              </ul>
+              <svg viewBox="0 0 700 355" style="width:100%; height:340px; border-radius:4px;">
+                <image href="assets/sat_olmos_agro.jpg" x="0" y="0" width="700" height="355" preserveAspectRatio="xMidYMid slice" opacity="0.72" />
+                <rect width="700" height="355" fill="rgba(6, 16, 27, 0.34)" />
+
+                <!-- Moving red commuter bus trajectory -->
+                <path d="M 30 305 C 190 250, 390 250, 560 190" fill="none" stroke="#ff4433" stroke-width="3.5" class="flow-red-fast" />
+                <circle r="6" fill="#ffffff" stroke="#ff4433" stroke-width="2.5">
+                  <animateMotion dur="12s" repeatCount="indefinite" path="M 30 305 C 190 250, 390 250, 560 190" />
+                </circle>
+
+                <rect x="20" y="255" width="215" height="62" rx="4" fill="rgba(6,16,27,0.9)" stroke="#2ad1ff" stroke-width="1.4" />
+                <text x="127" y="280" text-anchor="middle" fill="#2ad1ff" font-family="Barlow Condensed" font-size="22" font-weight="700">MÓRROPE · MOTUPE · CHICLAYO</text>
+                <text x="127" y="302" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono" font-size="12">4 HORAS / DÍA EN BUS</text>
+
+                <rect x="435" y="128" width="245" height="66" rx="4" fill="rgba(6,16,27,0.9)" stroke="#ff4433" stroke-width="1.5" />
+                <text x="557" y="154" text-anchor="middle" fill="#ffffff" font-family="Barlow Condensed" font-size="25" font-weight="800">38,000 HA IRRIGADAS</text>
+                <text x="557" y="178" text-anchor="middle" fill="#ff8478" font-family="JetBrains Mono" font-size="12">0% APORTE AL HÁBITAT</text>
+              </svg>
             </div>
 
-            <div class="bp-card">
-              <div>
-                <div class="kpi-label red">Doble externalización</div>
-                <h3 class="card-heading">¿Quién paga el hábitat?</h3>
+            <!-- Right: Crisp Comparison -->
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="bp-card cyan-corner">
+                <div class="kpi-label">Estado corredor</div>
+                <h3 class="card-heading">Gobernanza = subasta</h3>
+                <ul class="key-list cyan">
+                  <li>Vivienda sujeta a rentabilidad privada.</li>
+                </ul>
               </div>
-              <ul class="key-list">
-                <li><strong>Erario:</strong> asume &gt; S/ 450 M en redes vacías.</li>
-                <li><strong>Obrero:</strong> pierde <strong>4 h/día</strong> viajando en bus.</li>
-                <li><strong>Agroexportación:</strong> exenta de financiar vivienda.</li>
-              </ul>
+              <div class="bp-card">
+                <div class="kpi-label red">¿Quién paga el costo?</div>
+                <ul class="key-list">
+                  <li><strong>Erario:</strong> &gt; S/ 450 M en cemento vacío.</li>
+                  <li><strong>Obrero:</strong> 4 h/día de desgaste diario.</li>
+                </ul>
+              </div>
             </div>
           </div>
 
           <div class="slide-foot">
-            <span><strong>Idea clave:</strong> Dos lógicas privadas incompatibles vaciaron el enclave.</span>
-            <span class="source-ref">De Mattos (2010) · Calderón (2016) · Agraria.pe (2024)</span>
+            <span><strong>Contraste:</strong> A diferencia de los <em>company towns</em>, el capital agroindustrial externaliza la vivienda.</span>
+            <span class="source-ref">De Mattos (2010) · Agraria.pe (2024)</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 5 (4/9): III · 3.1 -->
-      <section data-hud="04 / 09 · SECCIÓN III · 3.1">
+      <!-- =====================================================================
+           SLIDE 5 (04/09): III · 3.1 PLANIFICACIÓN INVERTIDA (LIGHT)
+           ===================================================================== -->
+      <section data-theme="light" data-hud="04 / 09 · SECCIÓN III · 3.1">
         <div class="slide-shell">
           <div class="slide-head">
             <div>
               <div class="slide-kicker">III. Anatomía de un desierto · 3.1</div>
-              <h2 class="slide-title">Planificación invertida <span class="accent-red">(2009–2024)</span></h2>
+              <h2 class="slide-title">Planificación invertida: <span class="accent-red">8 años de desfase</span></h2>
             </div>
             <span class="slide-index-tag">04 / 09</span>
           </div>
 
-          <div class="slide-body grid-3">
-            <div class="bp-card cyan-corner">
-              <div>
-                <div class="kpi-label">2009 – 2015</div>
-                <div class="kpi-num cyan">PLANOS</div>
-              </div>
-              <ul class="key-list cyan">
-                <li>Convenios POT y CAF–MVCS.</li>
-                <li>Diseño técnico sin gestión social.</li>
-              </ul>
+          <div class="slide-body" style="display:flex; flex-direction:column; gap:20px; justify-content:center;">
+            <!-- Crisp Visual Timeline SVG -->
+            <div class="bp-card" style="padding:18px 24px;">
+              <svg viewBox="0 0 1100 200" style="width:100%; height:185px;">
+                <line x1="60" y1="125" x2="1040" y2="125" stroke="#cbd5e1" stroke-width="3" />
+                <line x1="60" y1="125" x2="1040" y2="125" stroke="#0284c7" stroke-width="3" class="flow-cyan" />
+
+                <!-- 8-year inversion arc -->
+                <path d="M 390 112 C 450 18, 720 18, 780 112" fill="none" stroke="#d93829" stroke-width="3" class="flow-red-fast" />
+                <circle r="5" fill="#d93829">
+                  <animateMotion dur="15s" repeatCount="indefinite" path="M 390 112 C 450 18, 720 18, 780 112" />
+                </circle>
+                <rect x="485" y="16" width="200" height="30" rx="4" fill="#d93829" />
+                <text x="585" y="36" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono" font-size="13" font-weight="600">8 AÑOS DE DESFASE</text>
+
+                <circle cx="130" cy="125" r="10" fill="#0284c7" />
+                <text x="130" y="162" text-anchor="middle" fill="#0284c7" font-family="Barlow Condensed" font-size="28" font-weight="800">2009–2013</text>
+                <text x="130" y="185" text-anchor="middle" fill="#334155" font-size="15" font-weight="600">Planos de gabinete</text>
+
+                <circle cx="390" cy="125" r="12" fill="#d93829" />
+                <text x="390" y="162" text-anchor="middle" fill="#d93829" font-family="Barlow Condensed" font-size="28" font-weight="800">2016</text>
+                <text x="390" y="185" text-anchor="middle" fill="#0f1f30" font-size="15" font-weight="700">Cemento y arbitrajes</text>
+
+                <circle cx="780" cy="125" r="12" fill="#d93829" />
+                <text x="780" y="162" text-anchor="middle" fill="#d93829" font-family="Barlow Condensed" font-size="28" font-weight="800">2024</text>
+                <text x="780" y="185" text-anchor="middle" fill="#0f1f30" font-size="15" font-weight="700">Estudios sociales</text>
+
+                <circle cx="990" cy="125" r="10" fill="#0f1f30" />
+                <text x="990" y="162" text-anchor="middle" fill="#0f1f30" font-family="Barlow Condensed" font-size="28" font-weight="800">2026</text>
+                <text x="990" y="185" text-anchor="middle" fill="#d93829" font-size="15" font-weight="700">Subasta desierta</text>
+              </svg>
             </div>
 
-            <div class="bp-card">
-              <div>
-                <div class="kpi-label red">2016 – 2022</div>
-                <div class="kpi-num red">&gt; S/ 450 M</div>
+            <div class="slide-body grid-2" style="flex:0 0 auto;">
+              <div class="bp-card cyan-corner">
+                <div class="kpi-label">Primero la obra (2016)</div>
+                <ul class="key-list cyan"><li>Suelos eólicos, contratos resueltos y Contraloría.</li></ul>
               </div>
-              <ul class="key-list">
-                <li>Obras en suelos eólicos y arbitrajes.</li>
-                <li>Saldo al 98% y &gt;10 alertas de Contraloría.</li>
-              </ul>
-            </div>
-
-            <div class="bp-card">
-              <div>
-                <div class="kpi-label red">2024 · 8 años tarde</div>
-                <div class="kpi-num">ESTUDIOS</div>
+              <div class="bp-card">
+                <div class="kpi-label red">Después la gente (2024)</div>
+                <ul class="key-list"><li>Recién se calculó educación, salud e inversionistas.</li></ul>
               </div>
-              <ul class="key-list">
-                <li>Recién estudios de Educación y Salud.</li>
-                <li>Recién estudio de inversionistas.</li>
-              </ul>
             </div>
           </div>
 
           <div class="slide-foot">
-            <span><strong>Hallazgo PEOT (2025a):</strong> Primero se enterró el cemento; 8 años después se midió la demanda social.</span>
-            <span class="source-ref">PEOT (2025a, pp. 4–5) · Cainero (2022)</span>
+            <span><strong>Evidencia PEOT (2025a):</strong> Primero se enterró el pavimento; ocho años después se estudió la ciudad.</span>
+            <span class="source-ref">PEOT (2025a) · Cainero (2022)</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 6 (5/9): III · 3.2 -->
-      <section data-hud="05 / 09 · SECCIÓN III · 3.2">
+      <!-- =====================================================================
+           SLIDE 6 (05/09): III · 3.2 AISLAMIENTO Y MACROLOTE 11 (DARK)
+           ===================================================================== -->
+      <section data-theme="dark" data-hud="05 / 09 · SECCIÓN III · 3.2">
         <div class="slide-shell">
           <div class="slide-head">
             <div>
@@ -683,134 +753,116 @@
 
           <div class="slide-body grid-2-wide-left">
             <div class="bp-card" style="padding:12px; overflow:hidden;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <span class="tag-chip red">SATÉLITE + PLANO · 757.75 HA · 53 MACROLOTES</span>
-                <span style="font-family:var(--font-mono); font-size:11px; color:var(--cyan-bright);">WGS84 · ZONA 17S</span>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="kpi-label red">SATÉLITE REAL + TRAZA DE CALLES · 750 HA</span>
+                <span class="kpi-label">OLMOS · LAMBAYEQUE</span>
               </div>
-              <svg viewBox="0 0 740 400" style="width:100%; height:365px;">
-                <image href="assets/sat_charles_sutton.jpg" x="0" y="0" width="740" height="400" preserveAspectRatio="xMidYMid slice" opacity="0.62" />
-                <rect width="740" height="400" fill="rgba(6, 16, 27, 0.28)" />
-
-                <!-- Exact-fit perimeter matching the real paved Charles Sutton grid on the satellite -->
-                <path d="M 235 66 L 458 14 L 492 130 L 525 130 L 525 384 L 240 384 L 240 194 L 268 176 Z" fill="rgba(6, 16, 27, 0.22)" stroke="#ff4433" stroke-width="2" />
-
-                <!-- Main diagonal arterial + orthogonal southern avenues aligned to real streets -->
-                <path d="M 268 176 L 492 130 L 590 104" fill="none" stroke="#ff3b2f" stroke-width="2.4" class="flow-red-fast" />
-                <path d="M 244 245 H 520 M 244 314 H 520 M 330 163 V 380 M 388 151 V 380 M 446 139 V 380" fill="none" stroke="rgba(255,68,51,0.52)" stroke-width="1.2" />
-
-                <!-- Macrolote 11 fitted exactly inside a real paved southern block -->
-                <rect x="332" y="247" width="54" height="65" rx="2" fill="#e63928" style="animation: polygonBreath 7s ease-in-out infinite;" />
-
-                <!-- Tiny Education & Health empty lots fitted inside real southern block -->
-                <rect x="390" y="316" width="26" height="24" rx="2" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="1.6" />
-                <rect x="420" y="316" width="24" height="24" rx="2" fill="rgba(42,209,255,0.34)" stroke="#2ad1ff" stroke-width="1.6" />
-
-                <!-- Moving Red Pointer Vectors -->
-                <path d="M 359 247 L 359 20 L 242 20" fill="none" stroke="#ff4433" stroke-width="1.8" class="flow-red-fast" />
-                <path d="M 418 340 L 450 368 L 528 368" fill="none" stroke="#ff4433" stroke-width="1.8" class="flow-red-fast" />
-                <circle r="4" fill="#ffffff" stroke="#ff3b2f" stroke-width="2">
-                  <animateMotion dur="18s" repeatCount="indefinite" path="M 268 176 L 492 130 L 492 314 L 330 314 L 330 163" />
+              <svg viewBox="0 0 740 390" style="width:100%; height:360px; border-radius:4px;">
+                <image href="assets/sat_charles_sutton.jpg" x="0" y="0" width="740" height="390" preserveAspectRatio="xMidYMid slice" opacity="0.64" />
+                <rect width="740" height="390" fill="rgba(6, 16, 27, 0.28)" />
+                <path d="M 235 64 L 458 14 L 492 126 L 525 126 L 525 374 L 240 374 L 240 190 L 268 172 Z" fill="rgba(6, 16, 27, 0.20)" stroke="#ff4433" stroke-width="2" />
+                <path d="M 268 172 L 492 126 L 590 100" fill="none" stroke="#ff3b2f" stroke-width="2.5" class="flow-red-fast" />
+                <path d="M 244 239 H 520 M 244 306 H 520 M 330 159 V 370 M 388 147 V 370 M 446 135 V 370" fill="none" stroke="rgba(255,68,51,0.52)" stroke-width="1.2" />
+                <rect x="332" y="241" width="54" height="63" rx="2" fill="#e63928" style="animation: polygonBreath 7s ease-in-out infinite;" />
+                <rect x="390" y="308" width="26" height="24" rx="2" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="1.6" />
+                <rect x="420" y="308" width="24" height="24" rx="2" fill="rgba(42,209,255,0.34)" stroke="#2ad1ff" stroke-width="1.6" />
+                <path d="M 359 241 L 359 20 L 230 20" fill="none" stroke="#ff4433" stroke-width="1.8" class="flow-red-fast" />
+                <path d="M 418 332 L 450 358 L 525 358" fill="none" stroke="#ff4433" stroke-width="1.8" class="flow-red-fast" />
+                <circle r="4.5" fill="#ffffff" stroke="#ff3b2f" stroke-width="2">
+                  <animateMotion dur="18s" repeatCount="indefinite" path="M 268 172 L 492 126 L 492 306 L 330 306 L 330 159" />
                 </circle>
-
-                <g font-family="JetBrains Mono" font-size="11.5">
-                  <rect x="14" y="8" width="228" height="26" rx="2" fill="rgba(6,16,27,0.92)" stroke="#ff4433" />
-                  <text x="22" y="25" fill="#ffffff" font-weight="600">14 RESIDENCIALES · 285 HA</text>
-                  <rect x="424" y="354" width="302" height="26" rx="2" fill="rgba(6,16,27,0.94)" stroke="#ff4433" />
-                  <text x="434" y="371" fill="#ff8478" font-weight="600">2 EDUC. + 2 SALUD · LOTES VACÍOS</text>
+                <g font-family="JetBrains Mono" font-size="12">
+                  <rect x="14" y="7" width="214" height="26" rx="2" fill="rgba(6,16,27,0.92)" stroke="#ff4433" />
+                  <text x="24" y="24" fill="#ffffff" font-weight="600">MACROLOTE 11 · DESIERTO</text>
+                  <rect x="435" y="344" width="290" height="26" rx="2" fill="rgba(6,16,27,0.94)" stroke="#ff4433" />
+                  <text x="445" y="361" fill="#ff8478" font-weight="600">EDUCACIÓN Y SALUD: SIN OBRA</text>
                 </g>
               </svg>
             </div>
 
-            <div style="display:flex; flex-direction:column; justify-content:center; gap:14px;">
-              <div class="bp-card cyan-corner" style="padding:18px 20px;">
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="bp-card cyan-corner">
                 <div class="kpi-label">Aislamiento</div>
                 <ul class="key-list cyan">
-                  <li><strong>60 km</strong> a Olmos</li>
-                  <li><strong>102 km</strong> a Chiclayo</li>
-                  <li><strong>146 km</strong> a Piura</li>
+                  <li><strong>60 km</strong> de Olmos</li>
+                  <li><strong>100 km</strong> de Chiclayo</li>
                 </ul>
               </div>
-
-              <div class="bp-card" style="padding:18px 20px;">
-                <div class="kpi-label red">02/02/2026 · SBN</div>
-                <ul class="key-list">
-                  <li><strong>0 ofertas</strong> en Macrolote 11.</li>
-                  <li>Sin colegios ni salud operativa.</li>
-                </ul>
+              <div class="bp-card">
+                <div class="kpi-label red">Veredicto CODIP</div>
+                <div style="font-size:20px; font-weight:600; color:#ffffff; line-height:1.3;">
+                  «No es por el precio del terreno que no invertimos»
+                </div>
               </div>
             </div>
           </div>
 
           <div class="slide-foot">
-            <span><strong>CODIP (2026):</strong> «No es porque el terreno vaya a bajar de precio que haremos el proyecto».</span>
-            <span class="source-ref">PEOT (2025a) · SBN (2026)</span>
+            <span><strong>Diagnóstico:</strong> Ningún desarrollador construye viviendas donde no existen colegios ni hospitales.</span>
+            <span class="source-ref">PEOT (2025a) · SBN (2026) · CODIP (2026)</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 7 (6/9): III · 3.3 -->
-      <section data-hud="06 / 09 · SECCIÓN III · 3.3">
+      <!-- =====================================================================
+           SLIDE 7 (06/09): III · 3.3 AGROEXPORTACIÓN E ILUSIÓN MUNICIPAL (LIGHT)
+           ===================================================================== -->
+      <section data-theme="light" data-hud="06 / 09 · SECCIÓN III · 3.3">
         <div class="slide-shell">
           <div class="slide-head">
             <div>
               <div class="slide-kicker">III. Anatomía de un desierto · 3.3</div>
-              <h2 class="slide-title">38,000 ha agroexportadoras y <span class="accent-cyan">la ilusión municipal</span></h2>
+              <h2 class="slide-title">Agroexportación e <span class="accent-cyan">ilusión municipal</span></h2>
             </div>
             <span class="slide-index-tag">06 / 09</span>
           </div>
 
-          <div class="slide-body grid-4">
-            <div class="bp-card cyan-corner">
-              <div>
+          <div class="slide-body" style="display:flex; flex-direction:column; gap:18px; justify-content:center;">
+            <!-- Real Agro Banner -->
+            <div class="photo-frame" style="height:150px;">
+              <img src="assets/sat_olmos_agro.jpg" alt="Cultivos agroexportadores de Olmos" />
+              <span class="photo-badge cyan">TIERRAS NUEVAS · OLMOS</span>
+              <div class="photo-caption">
+                <span>38,000 ha agroexportadoras en producción · Sin corresponsabilidad urbana</span>
+              </div>
+            </div>
+
+            <!-- 4 Disconnected Actors -->
+            <div class="slide-body grid-4" style="flex:0 0 auto;">
+              <div class="bp-card cyan-corner">
                 <div class="kpi-label">1 · MVCS</div>
                 <h3 class="card-heading">Solo redes</h3>
+                <ul class="key-list cyan"><li>Pistas sin servicios.</li></ul>
               </div>
-              <ul class="key-list cyan">
-                <li>Pistas y tuberías en 757 ha.</li>
-                <li>Sin equipamiento público.</li>
-              </ul>
-            </div>
-
-            <div class="bp-card">
-              <div>
-                <div class="kpi-label red">2 · MDO (60 km)</div>
-                <h3 class="card-heading">Ilusión fiscal</h3>
+              <div class="bp-card">
+                <div class="kpi-label red">2 · Municipio</div>
+                <h3 class="card-heading">Sin rentas</h3>
+                <ul class="key-list"><li>Esperaba licencias futuras.</li></ul>
               </div>
-              <ul class="key-list">
-                <li>Esperaba licencias futuras en el desierto.</li>
-              </ul>
-            </div>
-
-            <div class="bp-card cyan-corner">
-              <div>
+              <div class="bp-card cyan-corner">
                 <div class="kpi-label">3 · Privados</div>
-                <h3 class="card-heading">Guion roto</h3>
+                <h3 class="card-heading">Sin ofertas</h3>
+                <ul class="key-list cyan"><li>Riesgo comercial total.</li></ul>
               </div>
-              <ul class="key-list cyan">
-                <li>Nadie abrió clínicas ni colegios.</li>
-              </ul>
-            </div>
-
-            <div class="bp-card">
-              <div>
+              <div class="bp-card">
                 <div class="kpi-label red">4 · Agro</div>
-                <h3 class="card-heading">Exonerada</h3>
+                <h3 class="card-heading">Exenta</h3>
+                <ul class="key-list"><li>Buses diarios sin ciudad.</li></ul>
               </div>
-              <ul class="key-list">
-                <li>38k–65k ha sin pacto habitacional.</li>
-              </ul>
             </div>
           </div>
 
           <div class="slide-foot">
-            <span><strong>Resultado:</strong> El Macrolote 11 quedó como un activo ilíquido en medio del desierto.</span>
-            <span class="source-ref">PEOT (2025a, pp. 5–6) · Agraria.pe (2024)</span>
+            <span><strong>Círculo vicioso:</strong> Cuatro actores desconectados convirtieron el suelo en un activo ilíquido.</span>
+            <span class="source-ref">PEOT (2025a) · Agraria.pe (2024)</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 8 (7/9): IV. REFLEXIÓN CRÍTICA -->
-      <section data-hud="07 / 09 · SECCIÓN IV">
+      <!-- =====================================================================
+           SLIDE 8 (07/09): IV. REFLEXIÓN CRÍTICA (DARK)
+           ===================================================================== -->
+      <section data-theme="dark" data-hud="07 / 09 · SECCIÓN IV">
         <div class="slide-shell">
           <div class="slide-head">
             <div>
@@ -821,111 +873,108 @@
           </div>
 
           <div class="slide-body grid-2">
-            <div style="display:flex; flex-direction:column; justify-content:center; gap:16px;">
+            <div style="display:flex; flex-direction:column; gap:16px;">
               <div class="bp-card cyan-corner">
                 <div class="kpi-label">Discurso vs. Realidad</div>
                 <ul class="key-list cyan">
-                  <li><strong>Retórica:</strong> «clubes especializados» (GORE, 2024).</li>
-                  <li><strong>Efecto:</strong> 32,000 VIS aisladas a 60 km.</li>
+                  <li><strong>Retórica:</strong> «clubes especializados».</li>
+                  <li><strong>Realidad:</strong> vivienda social aislada (30% VIS).</li>
                 </ul>
               </div>
-
               <div class="bp-card">
-                <div class="kpi-label red">Urbanismo astillado</div>
+                <div class="kpi-label red">Dependencia del camino</div>
                 <ul class="key-list">
-                  <li>Vivienda sin servicios = <strong>campamento dormitorio</strong>.</li>
-                  <li><strong>Path dependence:</strong> clonar el modelo en Reque (700 ha).</li>
+                  <li>Sin servicios = <strong>campamento dormitorio</strong>.</li>
+                  <li>Anuncian clonar el modelo en <strong>Reque (700 ha)</strong>.</li>
                 </ul>
               </div>
             </div>
 
-            <div class="bp-card" style="display:flex; flex-direction:column; justify-content:center;">
-              <span class="tag-chip red">DEPENDENCIA DEL CAMINO · SATÉLITE LAMBAYEQUE</span>
-              <svg viewBox="0 0 500 260" style="width:100%; height:265px; border-radius:4px; border:1px solid rgba(138,178,218,0.22);">
-                <image href="assets/sat_lambayeque_reque.jpg" x="0" y="0" width="500" height="260" preserveAspectRatio="none" opacity="0.65" />
-                <rect width="500" height="260" fill="rgba(6, 16, 27, 0.36)" />
-                <circle cx="170" cy="44" r="6" fill="#ff4433" stroke="#ffffff" stroke-width="1.5" />
-                <circle cx="170" cy="44" r="14" fill="none" stroke="#ff4433" stroke-width="1.2" class="pulse-ring" />
-                <rect x="192" y="18" width="166" height="48" rx="3" fill="rgba(6,16,27,0.88)" stroke="#ff4433" stroke-width="1.4" />
-                <text x="275" y="39" text-anchor="middle" fill="#ffffff" font-family="Barlow Condensed" font-size="20" font-weight="700">OLMOS · SUTTON</text>
-                <text x="275" y="56" text-anchor="middle" fill="#ff8a7e" font-family="JetBrains Mono" font-size="10">757 ha · 0 vendidos</text>
+            <div class="bp-card" style="padding:14px;">
+              <span class="kpi-label red">SATÉLITE REGIONAL · OLMOS → REQUE</span>
+              <svg viewBox="0 0 500 280" style="width:100%; height:275px; border-radius:4px; border:1px solid rgba(138,178,218,0.22);">
+                <image href="assets/sat_lambayeque_reque.jpg" x="0" y="0" width="500" height="280" preserveAspectRatio="none" opacity="0.68" />
+                <rect width="500" height="280" fill="rgba(6, 16, 27, 0.34)" />
+                <circle cx="170" cy="48" r="6" fill="#ff4433" stroke="#ffffff" stroke-width="1.5" />
+                <circle cx="170" cy="48" r="14" fill="none" stroke="#ff4433" stroke-width="1.2" class="pulse-ring" />
+                <rect x="192" y="20" width="168" height="48" rx="3" fill="rgba(6,16,27,0.9)" stroke="#ff4433" stroke-width="1.4" />
+                <text x="276" y="42" text-anchor="middle" fill="#ffffff" font-family="Barlow Condensed" font-size="21" font-weight="700">OLMOS · SUTTON</text>
+                <text x="276" y="59" text-anchor="middle" fill="#ff8a7e" font-family="JetBrains Mono" font-size="10.5">0 lotes vendidos</text>
 
-                <path d="M 170 44 C 175 145, 295 145, 344 219" fill="none" stroke="#ff4433" stroke-width="2.6" class="flow-red-fast" />
+                <path d="M 170 48 C 175 155, 295 155, 344 235" fill="none" stroke="#ff4433" stroke-width="2.8" class="flow-red-fast" />
                 <circle r="4.5" fill="#ffffff" stroke="#ff3b2f" stroke-width="2">
-                  <animateMotion dur="11s" repeatCount="indefinite" path="M 170 44 C 175 145, 295 145, 344 219" />
+                  <animateMotion dur="11s" repeatCount="indefinite" path="M 170 48 C 175 155, 295 155, 344 235" />
                 </circle>
 
-                <circle cx="344" cy="219" r="6" fill="#2ad1ff" stroke="#ffffff" stroke-width="1.5" />
-                <circle cx="344" cy="219" r="14" fill="none" stroke="#2ad1ff" stroke-width="1.2" class="pulse-ring" />
-                <rect x="268" y="148" width="218" height="52" rx="3" fill="rgba(6,16,27,0.9)" stroke="#2ad1ff" stroke-width="1.4" stroke-dasharray="4 2" />
-                <text x="377" y="170" text-anchor="middle" fill="#ffffff" font-family="Barlow Condensed" font-size="20" font-weight="700">PAMPAS DE REQUE</text>
-                <text x="377" y="189" text-anchor="middle" fill="#2ad1ff" font-family="JetBrains Mono" font-size="10">700 ha · Réplica anunciada</text>
+                <circle cx="344" cy="235" r="6" fill="#2ad1ff" stroke="#ffffff" stroke-width="1.5" />
+                <circle cx="344" cy="235" r="14" fill="none" stroke="#2ad1ff" stroke-width="1.2" class="pulse-ring" />
+                <rect x="264" y="160" width="222" height="52" rx="3" fill="rgba(6,16,27,0.92)" stroke="#2ad1ff" stroke-width="1.4" stroke-dasharray="4 2" />
+                <text x="375" y="183" text-anchor="middle" fill="#ffffff" font-family="Barlow Condensed" font-size="21" font-weight="700">PAMPAS DE REQUE</text>
+                <text x="375" y="202" text-anchor="middle" fill="#2ad1ff" font-family="JetBrains Mono" font-size="10.5">700 ha · Réplica proyectada</text>
               </svg>
             </div>
           </div>
 
           <div class="slide-foot">
-            <span><strong>Riesgo nacional:</strong> Tratar el suelo público como mercancía financiera (Olmos, Reque, Chancay).</span>
+            <span><strong>Alerta:</strong> Tratar el suelo público como mercancía financiera reproduce enclaves desconectados.</span>
             <span class="source-ref">GORE Lambayeque (2024) · Brenner (2004)</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 9 (8/9): V. CONCLUSIONES 1/2 -->
-      <section data-hud="08 / 09 · SECCIÓN V · 1/2">
+      <!-- =====================================================================
+           SLIDE 9 (08/09): V. CONCLUSIONES 1/2 (LIGHT)
+           ===================================================================== -->
+      <section data-theme="light" data-hud="08 / 09 · CONCLUSIONES 1/2">
         <div class="slide-shell">
           <div class="slide-head">
             <div>
               <div class="slide-kicker">V. Conclusiones (1/2)</div>
-              <h2 class="slide-title">Tres causas estructurales <span class="accent-red">del bloqueo</span></h2>
+              <h2 class="slide-title">Tres causas <span class="accent-red">del bloqueo</span></h2>
             </div>
             <span class="slide-index-tag">08 / 09</span>
           </div>
 
           <div class="slide-body grid-3">
             <div class="bp-card cyan-corner">
-              <div>
-                <div class="kpi-label">01 · Secuencia</div>
-                <h3 class="card-heading">Inversión al revés</h3>
-              </div>
+              <div class="kpi-label">01 · Secuencia</div>
+              <div class="kpi-num cyan">AL REVÉS</div>
               <ul class="key-list cyan">
-                <li><strong>&gt; S/ 450 M</strong> en pistas (2016).</li>
-                <li>Estudios sociales en <strong>2024</strong>.</li>
+                <li>Obra en 2016 (&gt; S/ 450 M).</li>
+                <li>Estudios sociales 8 años tarde.</li>
               </ul>
             </div>
 
             <div class="bp-card">
-              <div>
-                <div class="kpi-label red">02 · Gobernanza</div>
-                <h3 class="card-heading">Solo subasta SBN</h3>
-              </div>
+              <div class="kpi-label red">02 · Gobernanza</div>
+              <div class="kpi-num red">SUBASTA</div>
               <ul class="key-list">
-                <li><strong>≥ 30% VIS</strong> + fianza 5% / 10 años.</li>
-                <li>Riesgo total sin equipamiento.</li>
+                <li>30% VIS sin equipamiento previo.</li>
+                <li>Riesgo comercial al privado.</li>
               </ul>
             </div>
 
             <div class="bp-card">
-              <div>
-                <div class="kpi-label red">03 · Enclave</div>
-                <h3 class="card-heading">Agro exonerada</h3>
-              </div>
+              <div class="kpi-label red">03 · Enclave</div>
+              <div class="kpi-num">EXENTA</div>
               <ul class="key-list">
-                <li><strong>0% aporte</strong> al hábitat obrero.</li>
-                <li><strong>4 h/día</strong> en bus para trabajadores.</li>
+                <li>Agroexportación sin aporte urbano.</li>
+                <li>4 h/día de viaje al obrero.</li>
               </ul>
             </div>
           </div>
 
           <div class="slide-foot">
-            <span><strong>Conclusión empírica:</strong> El precio (S/ 10.69 M) no explica el fracaso; lo explican estas tres fallas juntas.</span>
-            <span class="source-ref">Triangulación documental (2009–2026)</span>
+            <span><strong>Hallazgo:</strong> El problema no es el precio del lote; es la suma de estas tres fallas estructurales.</span>
+            <span class="source-ref">Estudio de caso (2009–2026)</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 10 (9/9): V. CONCLUSIONES 2/2 -->
-      <section data-hud="09 / 09 · SECCIÓN V · 2/2">
+      <!-- =====================================================================
+           SLIDE 10 (09/09): V. CONCLUSIONES 2/2 (DARK)
+           ===================================================================== -->
+      <section data-theme="dark" data-hud="09 / 09 · CONCLUSIONES 2/2">
         <div class="slide-shell">
           <div class="slide-head">
             <div>
@@ -935,73 +984,60 @@
             <span class="slide-index-tag">09 / 09</span>
           </div>
 
-          <div class="slide-body" style="display:flex; flex-direction:column; justify-content:center; gap:20px;">
-            <div class="question-box red">
-              <div class="kpi-label red">25 de febrero de 2026 · R.J. 0024-2026-ANA</div>
-              <div class="question-text">
-                13.22 hm³/año asegurados hasta 2028 · Semáforos activos · Expedientes sin mesa de diálogo.
+          <div class="slide-body grid-2-wide-right">
+            <!-- Real Drone Photo showing Blue Water Tower & Empty Roundabout -->
+            <div class="photo-frame" style="height:405px;">
+              <img src="assets/foto_mvcs_sutton.jpg" alt="Tanque elevado de agua y óvalo vacío en Charles Sutton" />
+              <span class="photo-badge cyan">AGUA ASEGURADA HASTA 2028 · ANA</span>
+              <div class="photo-caption">
+                <span>Agua aprobada · Semáforos activos · Sin mesa de diálogo</span>
               </div>
             </div>
 
-            <div class="slide-body grid-3" style="flex:1;">
+            <!-- 3 Crisp Policy Shifts -->
+            <div style="display:flex; flex-direction:column; gap:14px;">
               <div class="bp-card cyan-corner">
-                <div>
-                  <div class="kpi-label">Giro 01</div>
-                  <h3 class="card-heading">Equipamiento previo</h3>
-                </div>
-                <ul class="key-list cyan">
-                  <li>Escuelas, salud y transporte <strong>antes</strong> de licitar.</li>
-                </ul>
+                <div class="kpi-label">Giro 01</div>
+                <h3 class="card-heading">Equipamiento previo</h3>
+                <ul class="key-list cyan"><li>Escuelas, salud y transporte <strong>antes</strong> de licitar.</li></ul>
               </div>
-
               <div class="bp-card">
-                <div>
-                  <div class="kpi-label red">Giro 02</div>
-                  <h3 class="card-heading">Pacto con el capital</h3>
-                </div>
-                <ul class="key-list">
-                  <li>Agroexportación y puertos cofinancian el hábitat.</li>
-                </ul>
+                <div class="kpi-label red">Giro 02</div>
+                <h3 class="card-heading">Pacto con el capital</h3>
+                <ul class="key-list"><li>Agro y puertos cofinancian el hábitat laboral.</li></ul>
               </div>
-
               <div class="bp-card cyan-corner">
-                <div>
-                  <div class="kpi-label">Giro 03</div>
-                  <h3 class="card-heading">Superar la subasta</h3>
-                </div>
-                <ul class="key-list cyan">
-                  <li>No clonar Olmos en Reque ni nuevos polos.</li>
-                </ul>
+                <div class="kpi-label">Giro 03</div>
+                <h3 class="card-heading">Superar la subasta</h3>
+                <ul class="key-list cyan"><li>No clonar Olmos en Reque ni nuevos polos.</li></ul>
               </div>
             </div>
           </div>
 
           <div class="slide-foot">
-            <span><strong>Cierre:</strong> Hacer ciudad exige articular infraestructura, consumo colectivo y pacto territorial.</span>
-            <span class="source-ref">R.J. N° 0024-2026-ANA · Salazar Herrada (2026)</span>
+            <span><strong>Cierre:</strong> Hacer ciudad exige infraestructura, consumo colectivo y pacto territorial.</span>
+            <span class="source-ref">ANA (2026) · Salazar Herrada (2026)</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 11: MAPA TERRITORIAL PERÚ -->
-      <section class="full-bleed" data-hud="CIERRE · MAPA TERRITORIAL PERÚ">
+      <!-- =====================================================================
+           SLIDE 11: MAPA TERRITORIAL PERÚ (DARK)
+           ===================================================================== -->
+      <section class="full-bleed" data-theme="dark" data-hud="CIERRE · MAPA PERÚ">
         <div class="final-map-slide">
           <div class="map-top-bar">
             <div style="display:flex; gap:8px; align-items:center;">
               <span class="map-pill">CASO CHARLES SUTTON · 2009–2026</span>
-              <span class="map-pill cyan">WGS84 · -80.15° / -6.05°</span>
+              <span class="map-pill cyan">ESCALA NACIONAL · PERÚ</span>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <span class="map-pill">ESCALA NACIONAL · PERÚ</span>
-              <span class="map-pill highlight">CIERRE</span>
-            </div>
+            <span class="map-pill highlight">CIERRE · MAPA TERRITORIAL</span>
           </div>
 
           <svg id="peru-silhouette-map" class="map-svg-stage" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"></svg>
 
           <div class="map-glass-panel">
             <h2>Lecciones para la gobernanza territorial en el Perú</h2>
-
             <div class="map-glass-card">
               <div class="map-glass-card-head">
                 <span class="map-num-badge">01</span>
@@ -1009,7 +1045,6 @@
               </div>
               <p>Del desborde (Chancay) al vacío (Olmos): infraestructura sin ciudad a escala nacional.</p>
             </div>
-
             <div class="map-glass-card cyan">
               <div class="map-glass-card-head">
                 <span class="map-num-badge">02</span>
@@ -1045,15 +1080,17 @@
     const hudBadge = document.getElementById('hud-slide-badge');
     const hudFooter = document.getElementById('hud-footer');
 
-    function syncHud(slide) {
+    function syncSlideTheme(slide) {
       if (!slide) return;
+      const isLight = slide.getAttribute('data-theme') === 'light';
+      document.body.classList.toggle('is-light', isLight);
       hudBadge.textContent = slide.getAttribute('data-hud') || '';
       hudFooter.style.opacity = slide.classList.contains('full-bleed') ? '0.68' : '0.95';
     }
-    Reveal.on('ready', (e) => syncHud(e.currentSlide));
-    Reveal.on('slidechanged', (e) => syncHud(e.currentSlide));
+    Reveal.on('ready', (e) => syncSlideTheme(e.currentSlide));
+    Reveal.on('slidechanged', (e) => syncSlideTheme(e.currentSlide));
 
-    // Ambient Blueprint Canvas (calm, Hz-independent)
+    // Calm Hz-independent Ambient Blueprint Canvas (Dark + Light adaptive)
     (function initAmbientBlueprint() {
       const canvas = document.getElementById('blueprint-ambient');
       const ctx = canvas.getContext('2d');
@@ -1069,29 +1106,35 @@
       resize();
 
       const lines = [
-        { yRatio: 0.18, speed: 0.00005, color: 'rgba(230, 57, 40, 0.22)', len: 220 },
-        { yRatio: 0.52, speed: -0.00004, color: 'rgba(0, 168, 232, 0.18)', len: 280 },
-        { yRatio: 0.84, speed: 0.000032, color: 'rgba(230, 57, 40, 0.16)', len: 180 }
+        { yRatio: 0.16, speed: 0.000048, isRed: true, len: 220 },
+        { yRatio: 0.52, speed: -0.000038, isRed: false, len: 280 },
+        { yRatio: 0.86, speed: 0.000030, isRed: true, len: 180 }
       ];
 
       let t0 = performance.now();
       function frame(now) {
         const elapsed = now - t0;
+        const isLight = document.body.classList.contains('is-light');
         ctx.clearRect(0, 0, w, h);
+
         lines.forEach((ln, idx) => {
           const y = h * ln.yRatio;
           const phase = ((elapsed * ln.speed + idx * 0.37) % 1 + 1) % 1;
           const xStart = phase * (w + ln.len) - ln.len;
+          const col = ln.isRed
+            ? (isLight ? 'rgba(217, 56, 41, 0.24)' : 'rgba(230, 57, 40, 0.24)')
+            : (isLight ? 'rgba(2, 132, 199, 0.20)' : 'rgba(0, 168, 232, 0.20)');
           const grad = ctx.createLinearGradient(xStart, y, xStart + ln.len, y);
           grad.addColorStop(0, 'transparent');
-          grad.addColorStop(0.5, ln.color);
+          grad.addColorStop(0.5, col);
           grad.addColorStop(1, 'transparent');
           ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.3;
           ctx.beginPath(); ctx.moveTo(xStart, y); ctx.lineTo(xStart + ln.len, y); ctx.stroke();
         });
+
         const pulse = 0.08 + 0.05 * Math.sin(elapsed * 0.00055);
-        ctx.strokeStyle = `rgba(148, 197, 255, ${pulse})`;
+        ctx.strokeStyle = isLight ? `rgba(15, 31, 48, ${pulse})` : `rgba(148, 197, 255, ${pulse})`;
         ctx.lineWidth = 1;
         for (let gx = 120; gx < w; gx += 240) {
           for (let gy = 90; gy < h; gy += 180) {
@@ -1136,8 +1179,8 @@
       el('stop', { offset: '0%', 'stop-color': '#10263c', 'stop-opacity': '0.28' }, landGrad);
       el('stop', { offset: '100%', 'stop-color': '#091828', 'stop-opacity': '0.32' }, landGrad);
 
-      el('image', { href: 'assets/sat_peru_nacional.jpg', x: 0, y: 0, width: 1280, height: 720, preserveAspectRatio: 'none', opacity: '0.74' });
-      el('rect', { width: 1280, height: 720, fill: 'rgba(5, 14, 24, 0.36)' });
+      el('image', { href: 'assets/sat_peru_nacional.jpg', x: 0, y: 0, width: 1280, height: 720, preserveAspectRatio: 'none', opacity: '0.76' });
+      el('rect', { width: 1280, height: 720, fill: 'rgba(5, 14, 24, 0.34)' });
 
       const peruBoundary = [
         [-80.28, -3.40], [-80.65, -3.58], [-81.08, -4.12], [-81.33, -4.67],
